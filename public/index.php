@@ -1084,7 +1084,7 @@ class BATHRONExplorer
 
 // ============ ROUTING ============
 // Search query from ?q= parameter only (not fallback to QUERY_STRING to avoid tab pollution)
-$query = isset($_GET['q']) ? trim($_GET['q']) : '';
+$query = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 $query = substr($query, 0, 64);
 $tab = $_GET['tab'] ?? '';
 
@@ -3843,36 +3843,47 @@ try {
             <!-- JOIN PAGE -->
             <?php
             $burnAddr = 'tb1qdc6qh88lkdaf3899gnntk7q293ufq8flkvmnsa59zx3sv9a05qwsdh5h09';
-            $joinAddr = isset($_GET['addr']) ? trim($_GET['addr']) : '';
+            $joinAddr = is_string($_GET['addr'] ?? null) ? trim($_GET['addr']) : '';
             $joinHash160 = '';
             $joinMetadata = '';
             $joinError = '';
 
             if ($joinAddr !== '') {
                 // Validate and convert BATHRON address to hash160
-                $result = trim(shell_exec("python3 -c \"
-import hashlib, sys
-ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
-def b58decode(s):
-    n = 0
-    for c in s:
-        if c not in ALPHABET: raise ValueError('bad char')
-        n = n * 58 + ALPHABET.index(c)
-    return bytes.fromhex('%050x' % n)
-try:
-    d = b58decode('$joinAddr')
-    payload, cksum = d[:-4], d[-4:]
-    if hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4] != cksum:
-        print('ERROR:bad checksum')
-    else:
-        print(payload[1:].hex())
-except: print('ERROR:invalid address')
-\" 2>/dev/null"));
+                $valid = preg_match('/\A[1-9A-HJ-NP-Za-km-z]{26,35}\z/', $joinAddr) === 1;
+                $decoded = '';
+                if ($valid) {
+                    $alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+                    $bytes = array_fill(0, 25, 0);
+                    for ($i = 0, $length = strlen($joinAddr); $i < $length; $i++) {
+                        $carry = strpos($alphabet, $joinAddr[$i]);
+                        for ($j = 24; $j >= 0; $j--) {
+                            $carry += $bytes[$j] * 58;
+                            $bytes[$j] = $carry & 255;
+                            $carry = intdiv($carry, 256);
+                        }
+                        if ($carry !== 0) {
+                            $valid = false;
+                            break;
+                        }
+                    }
+                    if ($valid) {
+                        foreach ($bytes as $byte) {
+                            $decoded .= chr($byte);
+                        }
+                        // Leading Base58 ones must account for exactly the leading zero bytes.
+                        $valid = strspn($joinAddr, '1') === strspn($decoded, "\0");
+                    }
+                }
 
-                if (str_starts_with($result, 'ERROR:') || strlen($result) !== 40) {
+                if (!$valid ||
+                    !hash_equals(
+                        substr($decoded, 21, 4),
+                        substr(hash('sha256', hash('sha256', substr($decoded, 0, 21), true), true), 0, 4)
+                    )) {
                     $joinError = 'Invalid BATHRON address';
                 } else {
-                    $joinHash160 = $result;
+                    $joinHash160 = bin2hex(substr($decoded, 1, 20));
                     $joinMetadata = '42415448524f4e' . '01' . '54' . $joinHash160;
                 }
             }
