@@ -40,7 +40,7 @@ G "rpcpassword=[A-Za-z0-9]" "no literal rpcpassword"
 G "RPC_PASS(WORD)? *= *'[^']" "no literal RPC password constant"
 G "/home/[a-z]" "no /home/... server paths"
 G "testnet5" "no hardcoded testnet5 datadir"
-G "192\.0\.0\.|192\.0\.2\.|203\.0\.113\.|198\.51\.100\." "no operator/fleet IPs"
+G "(^|[^0-9.])([0-9]{1,2}|1[013-9][0-9]|12[0-689]|2[0-9]{2})(\.[0-9]{1,3}){3}" "no non-loopback IPv4 address"
 
 echo "== no generated data tracked =="
 if [ -d "$ROOT/.git" ]; then

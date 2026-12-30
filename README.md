@@ -105,8 +105,9 @@ This explorer was built for the former DMM public testnet. Network status: <http
 
 ## Security
 
-Please report vulnerabilities to **security@bathron.org** — see
-[SECURITY.md](SECURITY.md). Do not open public issues for security reports.
+This historical repository is not maintained, and the legacy explorer is no longer in service.
+Occasional security fixes may be published. For security reports concerning N, follow the
+[n-spec security policy](https://github.com/bathron-network/n-spec/blob/main/SECURITY.md). See [SECURITY.md](SECURITY.md).
 
 ## License — source-available (CC BY-NC-SA 4.0)
 
