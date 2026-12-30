@@ -996,9 +996,8 @@ class BATHRONExplorer
                 $operatorMap[$operatorPubKey]['activeMNs']++;
             }
 
-            // Liveness : la joignabilité réseau n'est pas mesurable ici (Seed opère TOUS les MN,
-            // donc aucune connexion sortante vers eux → last_outbound_success inutilisable).
-            // On utilise le statut PoSe du consensus : sain = non banni ET sans pénalité.
+            // Liveness: network reachability cannot be measured here; last_outbound_success is not usable.
+            // Use consensus PoSe status: healthy means not banned and without a penalty.
             $isOnline = ($banHeight == -1 && $posePenalty == 0);
             if ($isOnline) {
                 $operatorMap[$operatorPubKey]['onlineMNs']++;
@@ -3616,9 +3615,9 @@ try {
                 $genesisTxids[$gb['btc_txid']] = true;
             }
 
-            // Fetch detected burns from mempool.space (curl + force IPv4: sortie IPv6 du VPS cassée
-            // vers mempool.space). Cache fichier 30s : ne tape pas l'API à chaque rendu (auto-refresh 30s),
-            // garde l'onglet réactif même si mempool ralentit, et sert le dernier cache si mempool tombe.
+            // Fetch detected burns from mempool.space (curl + force IPv4).
+            // Cache for 30s to avoid API calls on every render (auto-refresh 30s), keep the tab
+            // responsive when mempool is slow, and serve the last cache if mempool is unavailable.
             $mempoolData = false;
             $cacheFile   = sys_get_temp_dir() . '/bathron_mempool_burns.json';
             $cacheTtl    = 30;
@@ -3841,6 +3840,7 @@ try {
 
         <?php elseif ($page === 'join'): ?>
             <!-- JOIN PAGE -->
+            <p style="color: var(--warning); margin-bottom: 20px;">Historical page: the former testnet is shut down. Do not send any bitcoin.</p>
             <?php
             $burnAddr = 'tb1qdc6qh88lkdaf3899gnntk7q293ufq8flkvmnsa59zx3sv9a05qwsdh5h09';
             $joinAddr = is_string($_GET['addr'] ?? null) ? trim($_GET['addr']) : '';
@@ -3903,7 +3903,7 @@ try {
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <label style="color: var(--text-primary); white-space: nowrap; font-weight: bold;">Your BATHRON address:</label>
                             <input type="text" name="addr" value="<?= htmlspecialchars($joinAddr) ?>"
-                                placeholder="yJYD2bfYYBe6qAojSzMKX949H7QoQifNAo"
+                                placeholder="BATHRON address"
                                 style="flex: 1; padding: 10px 14px; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); border-radius: 6px; font-family: monospace; font-size: 14px;">
                             <button type="submit" style="padding: 10px 24px; background: var(--accent); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Generate</button>
                         </div>

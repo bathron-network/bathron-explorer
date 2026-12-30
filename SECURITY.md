@@ -1,6 +1,6 @@
 # Security Policy
 
-This historical repository is no longer maintained. The legacy explorer receives no fixes, including security fixes. Security reports concerning the former DMM consensus are no longer accepted.
+This historical repository is no longer maintained, and the legacy explorer is no longer in service. Occasional security fixes may be published. Security reports concerning the former DMM consensus are no longer accepted.
 
 For security reports concerning N, follow the [n-spec security policy](https://github.com/bathron-network/n-spec/blob/main/SECURITY.md).
 
