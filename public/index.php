@@ -2353,7 +2353,7 @@ try {
                 <a href="?tab=blocks" class="nav-tab <?= $page === 'blocks' ? 'active' : '' ?>">Blocks</a>
                 <a href="?tab=operators" class="nav-tab <?= $page === 'operators' ? 'active' : '' ?>">Operators</a>
                 <a href="?tab=masternodes" class="nav-tab <?= $page === 'masternodes' ? 'active' : '' ?>">Nodes</a>
-                <a href="?tab=join" class="nav-tab <?= $page === 'join' ? 'active' : '' ?>" style="color: var(--accent);">Join</a>
+                <a href="?tab=join" class="nav-tab <?= $page === 'join' ? 'active' : '' ?>" style="color: var(--accent);">Historical notice</a>
 <?php $dexCfg = bathron_rpc_config(); $dexUrl = ($dexCfg !== false) ? $dexCfg['dex_url'] : ''; if ($dexUrl !== ''): ?>
                 <a href="<?= htmlspecialchars($dexUrl) ?>" class="nav-tab" target="_blank" style="color: var(--accent);">DEX ↗</a>
 <?php endif; ?>
@@ -3318,7 +3318,7 @@ try {
             <!-- Note about operator-centric model -->
             <div class="card" style="margin-top: 20px;">
                 <div class="card-header">Operator endpoints</div>
-                <p style="color: var(--text-secondary); font-size: 13px;">Consensus operator endpoints are public on-chain metadata. They are not RPC endpoints and are not required to join; users bootstrap through the public Seed documented by <a href="https://github.com/bathron-network/bathron-core" target="_blank" style="color: var(--accent);">bathron-core</a>.</p>
+                <p style="color: var(--text-secondary); font-size: 13px;">Historical DMM operator metadata. These endpoints are not RPC endpoints or instructions for joining N. The former DMM public testnet is shut down.</p>
                 <div class="card-header">About Operator-Centric Model</div>
                 <div style="padding: 20px; color: var(--text-secondary); font-size: 14px; line-height: 1.8;">
                     <p><strong>Identity = Operator Public Key</strong></p>
@@ -3812,7 +3812,8 @@ try {
 
             <!-- About Section -->
             <div class="card" style="margin-top: 20px;">
-                <div class="card-header">How BTC Burns Work</div>
+                <div class="card-header">How BTC Burns Worked (historical)</div>
+                <p style="color: var(--warning); padding: 20px 20px 0;">Historical page: the former testnet is shut down. Do not send any bitcoin.</p>
                 <div style="padding: 20px; color: var(--text-secondary); font-size: 14px; line-height: 1.8;">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                         <div>
@@ -3839,156 +3840,9 @@ try {
             </div>
 
         <?php elseif ($page === 'join'): ?>
-            <!-- JOIN PAGE -->
+            <!-- HISTORICAL NOTICE -->
             <p style="color: var(--warning); margin-bottom: 20px;">Historical page: the former testnet is shut down. Do not send any bitcoin.</p>
-            <?php
-            $burnAddr = 'tb1qdc6qh88lkdaf3899gnntk7q293ufq8flkvmnsa59zx3sv9a05qwsdh5h09';
-            $joinAddr = is_string($_GET['addr'] ?? null) ? trim($_GET['addr']) : '';
-            $joinHash160 = '';
-            $joinMetadata = '';
-            $joinError = '';
-
-            if ($joinAddr !== '') {
-                // Validate and convert BATHRON address to hash160
-                $valid = preg_match('/\A[1-9A-HJ-NP-Za-km-z]{26,35}\z/', $joinAddr) === 1;
-                $decoded = '';
-                if ($valid) {
-                    $alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-                    $bytes = array_fill(0, 25, 0);
-                    for ($i = 0, $length = strlen($joinAddr); $i < $length; $i++) {
-                        $carry = strpos($alphabet, $joinAddr[$i]);
-                        for ($j = 24; $j >= 0; $j--) {
-                            $carry += $bytes[$j] * 58;
-                            $bytes[$j] = $carry & 255;
-                            $carry = intdiv($carry, 256);
-                        }
-                        if ($carry !== 0) {
-                            $valid = false;
-                            break;
-                        }
-                    }
-                    if ($valid) {
-                        foreach ($bytes as $byte) {
-                            $decoded .= chr($byte);
-                        }
-                        // Leading Base58 ones must account for exactly the leading zero bytes.
-                        $valid = strspn($joinAddr, '1') === strspn($decoded, "\0");
-                    }
-                }
-
-                if (!$valid ||
-                    !hash_equals(
-                        substr($decoded, 21, 4),
-                        substr(hash('sha256', hash('sha256', substr($decoded, 0, 21), true), true), 0, 4)
-                    )) {
-                    $joinError = 'Invalid BATHRON address';
-                } else {
-                    $joinHash160 = bin2hex(substr($decoded, 1, 20));
-                    $joinMetadata = '42415448524f4e' . '01' . '54' . $joinHash160;
-                }
-            }
-            ?>
-
-            <div class="card">
-                <div class="card-header">Join BATHRON — Burn BTC to mint M0</div>
-                <div style="padding: 30px;">
-                    <p style="color: var(--text-secondary); margin-bottom: 25px; line-height: 1.6;">
-                        Burn BTC on Signet to receive M0BTC on BATHRON testnet. 1 satoshi burned = 1 M0 minted.<br>
-                        The burn is <strong>irreversible</strong> — BTC is sent to a provably unspendable address.
-                    </p>
-
-                    <!-- Step 1: Enter address -->
-                    <form method="get" style="margin-bottom: 30px;">
-                        <input type="hidden" name="tab" value="join">
-                        <div style="display: flex; gap: 10px; align-items: center;">
-                            <label style="color: var(--text-primary); white-space: nowrap; font-weight: bold;">Your BATHRON address:</label>
-                            <input type="text" name="addr" value="<?= htmlspecialchars($joinAddr) ?>"
-                                placeholder="BATHRON address"
-                                style="flex: 1; padding: 10px 14px; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); border-radius: 6px; font-family: monospace; font-size: 14px;">
-                            <button type="submit" style="padding: 10px 24px; background: var(--accent); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Generate</button>
-                        </div>
-                        <?php if ($joinError): ?>
-                            <p style="color: #ef4444; margin-top: 10px;"><?= htmlspecialchars($joinError) ?></p>
-                        <?php endif; ?>
-                    </form>
-
-                    <?php if ($joinMetadata): ?>
-                    <!-- Step 2: Show burn details -->
-                    <div style="background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px;">
-                        <p style="color: var(--accent); font-weight: bold; margin-bottom: 15px; font-size: 16px;">Your burn details</p>
-
-                        <div style="display: grid; gap: 12px;">
-                            <div>
-                                <span style="color: var(--text-secondary); font-size: 12px;">BURN ADDRESS (send BTC here)</span>
-                                <div style="font-family: monospace; font-size: 13px; color: var(--text-primary); word-break: break-all; background: var(--bg-secondary); padding: 8px 12px; border-radius: 4px; margin-top: 4px; cursor: pointer;" onclick="navigator.clipboard.writeText('<?= $burnAddr ?>')" title="Click to copy"><?= $burnAddr ?></div>
-                            </div>
-                            <div>
-                                <span style="color: var(--text-secondary); font-size: 12px;">OP_RETURN METADATA (include in your TX)</span>
-                                <div style="font-family: monospace; font-size: 13px; color: var(--text-primary); word-break: break-all; background: var(--bg-secondary); padding: 8px 12px; border-radius: 4px; margin-top: 4px; cursor: pointer;" onclick="navigator.clipboard.writeText('<?= $joinMetadata ?>')" title="Click to copy"><?= $joinMetadata ?></div>
-                            </div>
-                            <div>
-                                <span style="color: var(--text-secondary); font-size: 12px;">DESTINATION (M0 will be minted here)</span>
-                                <div style="font-family: monospace; font-size: 13px; color: var(--text-primary); background: var(--bg-secondary); padding: 8px 12px; border-radius: 4px; margin-top: 4px;"><?= htmlspecialchars($joinAddr) ?></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Step 3: bitcoin-cli command -->
-                    <div style="background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px;">
-                        <p style="color: var(--accent); font-weight: bold; margin-bottom: 15px;">Quick command (bitcoin-cli)</p>
-                        <pre style="background: #0d1117; color: #c9d1d9; padding: 16px; border-radius: 6px; overflow-x: auto; font-size: 13px; line-height: 1.6; margin: 0;"># Create burn TX (replace AMOUNT with BTC amount, e.g. 0.0001)
-bitcoin-cli -signet createrawtransaction "[]" \
-  "{\"data\":\"<?= $joinMetadata ?>\",\"<?= $burnAddr ?>\":AMOUNT}"
-
-# Then fund, sign, and broadcast:
-bitcoin-cli -signet fundrawtransaction "RAW_TX"
-bitcoin-cli -signet signrawtransactionwithwallet "FUNDED_TX"
-bitcoin-cli -signet sendrawtransaction "SIGNED_TX"</pre>
-                    </div>
-
-                    <!-- Step 4: Or use the script -->
-                    <div style="background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; padding: 20px;">
-                        <p style="color: var(--accent); font-weight: bold; margin-bottom: 15px;">Or use the automated script</p>
-                        <pre style="background: #0d1117; color: #c9d1d9; padding: 16px; border-radius: 6px; overflow-x: auto; font-size: 13px; line-height: 1.6; margin: 0;"># One command — handles everything automatically
-./burn_signet.sh <?= htmlspecialchars($joinAddr) ?> 10000</pre>
-                        <p style="color: var(--text-secondary); font-size: 13px; margin-top: 10px;">
-                            Get it: <a href="https://github.com/bathron-network/bathron-core/tree/main/contrib/node-tools" target="_blank" style="color: var(--accent);">bathron-core/contrib/node-tools</a>
-                        </p>
-                    </div>
-                    <?php endif; ?>
-
-                    <!-- Info section -->
-                    <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border);">
-                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; color: var(--text-secondary); font-size: 13px;">
-                            <div>
-                                <p style="color: var(--text-primary); font-weight: bold; margin-bottom: 8px;">What happens</p>
-                                <ol style="margin-left: 16px; line-height: 1.8;">
-                                    <li>You send BTC to the burn address</li>
-                                    <li>Wait 6 confirmations (~1 hour)</li>
-                                    <li>A relayer submits the burn claim — submission is permissionless (any node can submit one via <code>submitburnclaim</code>)</li>
-                                    <li>Consensus validates the claim against the Bitcoin SPV state, then M0 is minted 1:1 to your address</li>
-                                </ol>
-                            </div>
-                            <div>
-                                <p style="color: var(--text-primary); font-weight: bold; margin-bottom: 8px;">Requirements</p>
-                                <ul style="margin-left: 16px; line-height: 1.8;">
-                                    <li>Min burn: <strong>1,000 sats</strong></li>
-                                    <li>Network: BTC <strong>Signet</strong></li>
-                                    <li>Conversion: <strong>1:1</strong> (1 sat = 1 M0)</li>
-                                    <li>Fee: <strong>0</strong> (claim is free)</li>
-                                </ul>
-                            </div>
-                            <div>
-                                <p style="color: var(--text-primary); font-weight: bold; margin-bottom: 8px;">Get Signet BTC</p>
-                                <ul style="margin-left: 16px; line-height: 1.8;">
-                                    <li><a href="https://signetfaucet.com" target="_blank" style="color: var(--accent);">signetfaucet.com</a></li>
-                                    <li><a href="https://alt.signetfaucet.com" target="_blank" style="color: var(--accent);">alt.signetfaucet.com</a></li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <p>This explorer belongs to the former DMM public testnet and cannot be used to join N. See <a href="https://github.com/bathron-network/n-spec/blob/main/STATUS.md">N project status and public evidence</a>.</p>
 
         <?php endif; ?>
     </main>

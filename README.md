@@ -11,10 +11,10 @@ Lightweight PHP block explorer for the former [BATHRON](https://bathron.org) DMM
 chain tip, blocks, settlement supply and invariants (A5/A6/A7), legacy quorum certificates
 and per-block delay, block producers, and in-consensus Bitcoin SPV state.
 
-The current N application draft defines M0 as the only settlement asset. Settlement Providers
-(SPs) and Liquidity Providers (LPs) are roles outside consensus; neither requires a registered
-identity. Producers are registered identities selected to produce blocks. There is no native
-finality in N. This explorer remains legacy DMM software and does not implement the N model.
+This is historical DMM software and does not implement the N model.
+For N's specification, public evidence and project status, see
+[n-spec](https://github.com/bathron-network/n-spec) and
+[STATUS.md](https://github.com/bathron-network/n-spec/blob/main/STATUS.md).
 
 BATHRON chain data is read from a **local BATHRON node** over RPC — the explorer serves no
 consensus data it cannot verify against its own node. The burn panel additionally queries a
@@ -24,12 +24,9 @@ informational and not verified by the node.
 Canonical documentation: **https://bathron.org/docs/** — network status:
 <https://bathron.org/docs/status.html>; this README describes only the explorer software.
 
-> **Bitcoin network of this source tree.** The former DMM measurement network used **Bitcoin
-> testnet4**. This repository's burn how-to panel and its mempool.space links are still wired
-> for the **signet**-era testnet (`bitcoin-cli -signet`, `mempool.space/signet`, signet faucets);
-> the instance deployed for the DMM testnet had been adapted ahead of this source tree. Treat the
-> in-app "How to burn" panel of a build from this repository as historical; current burn rules are explained at
-> <https://bathron.org/docs/burns.html>, with application formats still reserved.
+> **Historical software.** The former DMM public testnet is shut down.
+> This source tree and its historical instructions are not a way to join N.
+> Do not send bitcoin using instructions from this repository.
 
 ## Layout
 
@@ -44,8 +41,9 @@ maintenance/  static stand-by page for the public hostname (plain HTML, no PHP, 
 
 ## Requirements
 
-> **Historical.** The requirements, configuration and run instructions below describe running the
-> explorer against a node of the former DMM public testnet.
+> **Historical.** These requirements, configuration and run instructions describe
+> the former DMM explorer. That public testnet is shut down; these steps cannot
+> produce a working explorer for that network or for N.
 
 - PHP 8.x with `curl` (php-fpm or `php -S` behind a reverse proxy)
 - A synced BATHRON node on the same machine (`bathrond -testnet`) with RPC
